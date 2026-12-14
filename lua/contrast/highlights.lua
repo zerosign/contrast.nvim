@@ -19,6 +19,11 @@ function M.build(p, config)
 
   local h = {}
 
+  -- In dark (OLED black) mode, keep all UI/float/surface backgrounds pure black (#000000).
+  local is_dark = p.bg == "#000000"
+  local surface_bg = is_dark and p.bg or p.bg_subtle
+  local dim_bg = is_dark and p.bg or p.bg_dim
+
   -- Helper: create highlight spec
   local function hl(group, opts)
     h[group] = opts
@@ -385,7 +390,7 @@ function M.build(p, config)
 
   -- General UI
   hl("Normal", { fg = p.fg, bg = p.bg })
-  hl("NormalFloat", { fg = p.fg, bg = p.bg_subtle })
+  hl("NormalFloat", { fg = p.fg, bg = surface_bg })
   hl("NormalNC", { fg = p.fg_dim, bg = p.bg })
 
   -- Cursor
@@ -408,25 +413,25 @@ function M.build(p, config)
   -- Sign column
   hl("SignColumn", { fg = p.fg_faint, bg = p.bg })
   hl("FoldColumn", { fg = p.fg_faint, bg = p.bg })
-  hl("Folded", { fg = p.fg_muted, bg = p.bg_dim })
+  hl("Folded", { fg = p.fg_muted, bg = dim_bg })
 
   -- Status line
-  hl("StatusLine", { fg = p.fg, bg = p.bg_subtle })
-  hl("StatusLineNC", { fg = p.fg_muted, bg = p.bg_dim })
+  hl("StatusLine", { fg = p.fg, bg = surface_bg })
+  hl("StatusLineNC", { fg = p.fg_muted, bg = dim_bg })
 
   -- Winbar
   hl("WinBar", { fg = p.fg_dim, bg = p.bg })
   hl("WinBarNC", { fg = p.fg_faint, bg = p.bg })
 
   -- Tab line
-  hl("TabLine", { fg = p.fg_dim, bg = p.bg_dim })
-  hl("TabLineFill", { bg = p.bg_dim })
-  hl("TabLineSel", { fg = p.fg, bg = p.bg_subtle, bold = true })
+  hl("TabLine", { fg = p.fg_dim, bg = dim_bg })
+  hl("TabLineFill", { bg = dim_bg })
+  hl("TabLineSel", { fg = p.fg, bg = surface_bg, bold = true })
 
   -- Popup menu
-  hl("Pmenu", { fg = p.fg, bg = p.bg_subtle })
+  hl("Pmenu", { fg = p.fg, bg = surface_bg })
   hl("PmenuSel", { fg = p.fg_bright, bg = p.bg_highlight })
-  hl("PmenuSbar", { bg = p.bg_subtle })
+  hl("PmenuSbar", { bg = surface_bg })
   hl("PmenuThumb", { bg = p.border })
 
   -- Search
@@ -465,10 +470,10 @@ function M.build(p, config)
   hl("DiagnosticSignHint", { fg = p.diagnostic.hint })
 
   -- Diagnostic virtual text
-  hl("DiagnosticVirtualTextError", { fg = p.diagnostic.error, bg = p.bg_dim })
-  hl("DiagnosticVirtualTextWarn", { fg = p.diagnostic.warn, bg = p.bg_dim })
-  hl("DiagnosticVirtualTextInfo", { fg = p.diagnostic.info, bg = p.bg_dim })
-  hl("DiagnosticVirtualTextHint", { fg = p.diagnostic.hint, bg = p.bg_dim })
+  hl("DiagnosticVirtualTextError", { fg = p.diagnostic.error, bg = dim_bg })
+  hl("DiagnosticVirtualTextWarn", { fg = p.diagnostic.warn, bg = dim_bg })
+  hl("DiagnosticVirtualTextInfo", { fg = p.diagnostic.info, bg = dim_bg })
+  hl("DiagnosticVirtualTextHint", { fg = p.diagnostic.hint, bg = dim_bg })
 
   -- LSP Inlay Hints (Neovim 0.10+): subtle ghost text, no background box
   hl("LspInlayHint", { fg = p.fg_faint, italic = true })
@@ -479,9 +484,9 @@ function M.build(p, config)
   hl("LspReferenceWrite", { bg = p.bg_highlight })
 
   -- Floating windows
-  hl("FloatBorder", { fg = p.border, bg = p.bg_subtle })
-  hl("FloatTitle", { fg = p.fg_bright, bg = p.bg_subtle, bold = true })
-  hl("NormalFloat", { fg = p.fg, bg = p.bg_subtle })
+  hl("FloatBorder", { fg = p.border, bg = surface_bg })
+  hl("FloatTitle", { fg = p.fg_bright, bg = surface_bg, bold = true })
+  hl("NormalFloat", { fg = p.fg, bg = surface_bg })
 
   -- Window separators
   hl("WinSeparator", { fg = p.border })
@@ -493,17 +498,17 @@ function M.build(p, config)
   hl("HighlightedyankRegion", { bg = p.visual })
 
   -- Lazy.nvim
-  hl("LazyButton", { fg = p.fg, bg = p.bg_subtle })
+  hl("LazyButton", { fg = p.fg, bg = surface_bg })
   hl("LazyButtonActive", { fg = p.fg_bright, bg = p.bg_highlight, bold = true })
   hl("LazyComment", { fg = p.fg_muted })
   hl("LazyH1", { fg = p.fg_bright, bold = true })
   hl("LazyH2", { fg = p.fg, bold = true })
-  hl("LazyNormal", { fg = p.fg, bg = p.bg_subtle })
+  hl("LazyNormal", { fg = p.fg, bg = surface_bg })
   hl("LazyReasonPlugin", { fg = p.accent.primary })
 
   -- Mason
   hl("MasonHeader", { fg = p.fg_bright, bold = true })
-  hl("MasonNormal", { fg = p.fg, bg = p.bg_subtle })
+  hl("MasonNormal", { fg = p.fg, bg = surface_bg })
 
   -- Neotree
   hl("NeoTreeNormal", { fg = p.fg, bg = p.bg })
@@ -514,29 +519,57 @@ function M.build(p, config)
   hl("NeoTreeFileName", { fg = p.fg })
   hl("NeoTreeFileIcon", { fg = p.fg_muted })
   hl("NeoTreeFileNameOpened", { fg = p.fg_bright })
-  hl("NeoTreeFloatBorder", { fg = p.border, bg = p.bg_subtle })
+  hl("NeoTreeFloatBorder", { fg = p.border, bg = surface_bg })
   hl("NeoTreeFloatTitle", { fg = p.fg_bright, bold = true })
   hl("NeoTreeIndentMarker", { fg = p.fg_faint })
   hl("NeoTreeDimText", { fg = p.fg_faint })
 
   -- Telescope
-  hl("TelescopeNormal", { fg = p.fg, bg = p.bg_subtle })
-  hl("TelescopeBorder", { fg = p.border, bg = p.bg_subtle })
+  hl("TelescopeNormal", { fg = p.fg, bg = surface_bg })
+  hl("TelescopeBorder", { fg = p.border, bg = surface_bg })
   hl("TelescopeTitle", { fg = p.fg_bright, bold = true })
   hl("TelescopeSelection", { fg = p.fg_bright, bg = p.bg_highlight })
   hl("TelescopeSelectionCaret", { fg = p.accent.primary })
   hl("TelescopeMultiSelection", { fg = p.accent.secondary })
   hl("TelescopeMatching", { fg = p.accent.primary, bold = true })
   hl("TelescopePromptPrefix", { fg = p.accent.primary })
-  hl("TelescopePromptNormal", { fg = p.fg, bg = p.bg_subtle })
-  hl("TelescopePromptBorder", { fg = p.border, bg = p.bg_subtle })
+  hl("TelescopePromptNormal", { fg = p.fg, bg = surface_bg })
+  hl("TelescopePromptBorder", { fg = p.border, bg = surface_bg })
   hl("TelescopePromptTitle", { fg = p.fg_bright, bold = true })
-  hl("TelescopeResultsNormal", { fg = p.fg, bg = p.bg_subtle })
-  hl("TelescopeResultsBorder", { fg = p.border, bg = p.bg_subtle })
+  hl("TelescopeResultsNormal", { fg = p.fg, bg = surface_bg })
+  hl("TelescopeResultsBorder", { fg = p.border, bg = surface_bg })
   hl("TelescopeResultsTitle", { fg = p.fg_bright, bold = true })
   hl("TelescopePreviewNormal", { fg = p.fg, bg = p.bg })
   hl("TelescopePreviewBorder", { fg = p.border, bg = p.bg })
   hl("TelescopePreviewTitle", { fg = p.fg_bright, bold = true })
+
+  -- Snacks.nvim (Explorer, Picker, Input, Notifier)
+  hl("SnacksNormal", { fg = p.fg, bg = surface_bg })
+  hl("SnacksNormalNC", { fg = p.fg_dim, bg = surface_bg })
+  hl("SnacksWinBar", { fg = p.fg_dim, bg = surface_bg })
+  hl("SnacksWinBarNC", { fg = p.fg_faint, bg = surface_bg })
+  hl("SnacksPicker", { fg = p.fg, bg = surface_bg })
+  hl("SnacksPickerNormal", { fg = p.fg, bg = surface_bg })
+  hl("SnacksPickerBorder", { fg = p.border, bg = surface_bg })
+  hl("SnacksPickerTitle", { fg = p.fg_bright, bg = surface_bg, bold = true })
+  hl("SnacksPickerInput", { fg = p.fg, bg = surface_bg })
+  hl("SnacksPickerInputBorder", { fg = p.border, bg = surface_bg })
+  hl("SnacksPickerInputTitle", { fg = p.fg_bright, bg = surface_bg, bold = true })
+  hl("SnacksPickerList", { fg = p.fg, bg = surface_bg })
+  hl("SnacksPickerListBorder", { fg = p.border, bg = surface_bg })
+  hl("SnacksPickerListTitle", { fg = p.fg_bright, bg = surface_bg, bold = true })
+  hl("SnacksPickerListCursorLine", { bg = p.bg_highlight })
+  hl("SnacksPickerPreview", { fg = p.fg, bg = surface_bg })
+  hl("SnacksPickerPreviewBorder", { fg = p.border, bg = surface_bg })
+  hl("SnacksPickerPreviewTitle", { fg = p.fg_bright, bg = surface_bg, bold = true })
+  hl("SnacksPickerBox", { fg = p.fg, bg = surface_bg })
+  hl("SnacksPickerBoxBorder", { fg = p.border, bg = surface_bg })
+  hl("SnacksPickerBoxTitle", { fg = p.fg_bright, bg = surface_bg, bold = true })
+  hl("SnacksPickerMatch", { fg = p.accent.primary, bold = true })
+  hl("SnacksPickerDir", { fg = p.fg_dim })
+  hl("SnacksPickerFile", { fg = p.fg })
+  hl("SnacksIndent", { fg = p.indent })
+  hl("SnacksIndentScope", { fg = p.fg_faint })
 
   -- Fidget (LSP progress)
   hl("FidgetTitle", { fg = p.accent.primary, bold = true })
@@ -553,8 +586,8 @@ function M.build(p, config)
   hl("WhichKeyGroup", { fg = p.accent.primary })
   hl("WhichKeyDesc", { fg = p.fg })
   hl("WhichKeySeparator", { fg = p.fg_muted })
-  hl("WhichKeyFloat", { bg = p.bg_subtle })
-  hl("WhichKeyBorder", { fg = p.border })
+  hl("WhichKeyFloat", { bg = surface_bg })
+  hl("WhichKeyBorder", { fg = p.border, bg = surface_bg })
 
   -- Gitsigns
   hl("GitSignsAdd", { fg = p.diagnostic.hint })
@@ -660,12 +693,12 @@ function M.build(p, config)
   hl("MiniStatuslineModeCommand", { fg = p.bg, bg = p.accent.warm, bold = true })
   hl("MiniSurround", { bg = p.accent.primary, fg = p.bg })
   hl("MiniTablineCurrent", { fg = p.fg, bg = p.bg_highlight })
-  hl("MiniTablineFill", { bg = p.bg_dim })
-  hl("MiniTablineHidden", { fg = p.fg_muted, bg = p.bg_dim })
+  hl("MiniTablineFill", { bg = dim_bg })
+  hl("MiniTablineHidden", { fg = p.fg_muted, bg = dim_bg })
   hl("MiniTablineModifiedCurrent", { fg = p.diagnostic.warn, bg = p.bg_highlight })
-  hl("MiniTablineModifiedHidden", { fg = p.diagnostic.warn, bg = p.bg_dim })
+  hl("MiniTablineModifiedHidden", { fg = p.diagnostic.warn, bg = dim_bg })
   hl("MiniTablineModifiedVisible", { fg = p.diagnostic.warn, bg = p.bg_highlight })
-  hl("MiniTablineTabpagesection", { bg = p.bg_subtle })
+  hl("MiniTablineTabpagesection", { bg = surface_bg })
   hl("MiniTablineVisible", { fg = p.fg, bg = p.bg_highlight })
 
   -- ==========================================================================
