@@ -32,8 +32,8 @@ Conversely, rotating multiple hues across keyword roles (e.g., blue `fn`, violet
 │    Quiet glue (let, mut, pub, use)     [Tertiary: L56% reg.]│
 ├─────────────────────────────────────────────────────────────┤
 │ 2. Core Substance (50-60%)      → CRISP MONOCHROME          │
-│    User Types & Functions (Result, fn) [Peak White]         │
-│    Builtin Types & Variables (i32, x)  [Soft Gray]          │
+│    Func Defs & User Types (fn, Result) [Peak White / Bold]  │
+│    Func Calls, Builtins, Vars (stat, x)[Soft Gray]          │
 ├─────────────────────────────────────────────────────────────┤
 │ 3. Data Literals (15-20%)       → WARM TONES                │
 │    Numbers, Booleans (0, 42, true)     [Sand]               │
@@ -50,7 +50,7 @@ Keeping all keywords in **one hue family** (`hue`) graded strictly by saturation
 - **Structural Skeleton (`primary`, bold):** High-signal anchors (`fn`, `struct`, `impl`, `return`, `break`, `continue`) mark function boundaries and exit paths.
 - **Control Flow (`secondary`, italic):** Softened accent (`if`, `else`, `match`, `for`, `while`, word operators `and`/`or`/`in`) distinguishes branches via slant and lower luminance without introducing competing hues or bold bloom.
 - **Quiet Scaffolding (`tertiary`, low saturation):** Routine declarations and modifiers (`let`, `mut`, `pub`, `const`, `use`, `async`, `@type.qualifier`, lifetimes `'a`) recede into a low-saturation slate so variable names and types stay in focus.
-- **Crisp Monochrome (`fg_bright` / `fg`) & Warm Literals:** User types, enum members (`Ok`, `Err`), and functions remain crisp monochrome while built-in primitives (`u8`, `usize`, `bool`) sit at `fg`, and warm sand/parchment stays strictly reserved for constants, numbers, booleans, and strings.
+- **Crisp Monochrome (`fg_bright` / `fg`) & Warm Literals:** Function definitions (`@function`, `@function.method`) sit at peak luminance bold (`fg_bright`), user types and enum members (`Ok`, `Err`) sit at `fg_bright`, while function calls (`@function.call`, `@function.builtin`), built-in primitives (`u8`, `usize`, `int`), and variables sit at softened `fg`. Warm sand/parchment stays strictly reserved for constants, numbers, booleans, and strings.
 - **Subdued Paths & Brackets (`fg_muted`):** Module paths (`@namespace`, `@module`, `std::io::`), delimiters, and brackets recede to `fg_muted` (`#52525c`) so `Result`, `Error`, and `WriteZero` float cleanly to the foreground.
 
 > **Lua `end` delimiter note:** In `tree-sitter-lua`, `end` inherits the capture of the enclosing block (`@keyword.function` for `function ... end`, `@keyword.conditional` for `if ... end`, `@keyword.repeat` for `for ... end`). To make every `end` match `if`/`for` (`secondary`) while keeping `local function` in `primary`, add `; extends` + `("end" @keyword.conditional)` in `~/.config/nvim/after/queries/lua/highlights.scm`.
@@ -110,7 +110,7 @@ At only 10%–12% saturation, warm hues (orange/yellow/brown) fall into an optic
 - **Avoiding Bold Bloom on Control Flow:** On self-emissive OLED subpixel layouts, dense `bold` colored glyphs can bloom slightly on `#000000`. Control-flow keywords (`@keyword.control`, `@keyword.conditional`, `@keyword.repeat`) rely on `accent.secondary` (`hsl(hue, 40, 66)`) + `italic` without `bold`, reserving `bold` for Tier 1 anchors (`@keyword.function`, `@keyword.type`, `@keyword.return`, `@function.declaration`, `@type.definition`).
 - **Single-Hue Discipline (No Warm Returns):** `@keyword.return` and `@keyword.control.return` use `accent.primary` (`bold`), keeping all keywords strictly inside the single accent hue while warm sand/parchment remains exclusively for literals and constants.
 - **Underline LSP References:** `LspReferenceText`, `LspReferenceRead` (`sp = border_active`), and `LspReferenceWrite` (`sp = accent.primary`) use subtle underlines instead of `bg_highlight` (`#1a1a1e`) rectangles that create harsh gray boxes on `#000000` OLED black.
-- **LSP Semantic Token Cooperation:** Setting `@lsp.type.keyword` to `{}` prevents LSP servers from painting over Tree-sitter's 3-tier keyword luminance; `@lsp.type.interface` and `@lsp.type.enumMember` stay crisp monochrome (`fg_bright`), `@lsp.type.typeParameter` uses `fg` italic, `@lsp.type.builtinType` uses `fg`, and `@lsp.type.namespace` recedes to `fg_muted`.
+- **LSP Semantic Token Cooperation:** Setting `@lsp.type.keyword`, `@lsp.type.function`, and `@lsp.type.method` to `{}` prevents LSP servers from painting over Tree-sitter's 3-tier keyword luminance and definition-vs-call hierarchy; `@lsp.typemod.function.declaration` / `.definition` stay `fg_bright` bold, `@lsp.type.interface` and `@lsp.type.enumMember` stay crisp monochrome (`fg_bright`), `@lsp.type.typeParameter` uses `fg` italic, `@lsp.type.builtinType` uses `fg`, and `@lsp.type.namespace` recedes to `fg_muted`.
 - **Quieter Scaffolding & Inactive Splits:** Dark-mode `fg_muted` (`#52525c`) dims inline comments, module paths (`std::io::`), brackets, and delimiters below `@comment.documentation` (`#8e8e98`), while `fg_faint` (`#35353d`) keeps inlay hints subtle. Unfocused splits use `NormalNC` (`#070707` on OLED) and remap active syntax captures to `ContrastInactiveSyntax` (`fg_dim`) when `dim_inactive = true`.
 
 ---
@@ -137,8 +137,8 @@ Both variants are calibrated for WCAG AAA compliance and APCA perceptual comfort
 
 | Token | Group / Role | Hex | Luminance | Contrast vs `#000000` |
 | :--- | :--- | :--- | :--- | :--- |
-| **Peak Elements** | `@function`, `@type`, `@lsp.type.enumMember` | `#ededf0` | `0.85` | **18.0 : 1** (WCAG AAA) |
-| **Variables / Builtin Types** | `@variable`, `@property`, `@type.builtin` | `#c8c8cf` | `0.58` | **12.6 : 1** (WCAG AAA, anti-glare) |
+| **Peak Elements** | `@function` (defs), `@type`, `@lsp.type.enumMember` | `#ededf0` | `0.85` | **18.0 : 1** (WCAG AAA) |
+| **Variables / Calls / Builtins** | `@variable`, `@function.call`, `@type.builtin` | `#c8c8cf` | `0.58` | **12.6 : 1** (WCAG AAA, anti-glare) |
 | **Anchors & Returns (Tier 1)** | `@keyword.function`, `@keyword.type`, `@keyword.return` | `#a2b7e2` | `0.47` | **10.4 : 1** (WCAG AAA) |
 | **Control Flow (Tier 2)** | `@keyword.control`, `@keyword.repeat`, `@keyword.operator` | `#869dcb` | `0.33` | **7.7 : 1** (WCAG AAA) |
 | **Quiet Glue (Tier 3)** | `@keyword` (`let`), `@keyword.modifier`, `@keyword.import` | `#7486aa` | `0.24` | **5.7 : 1** (WCAG AA+) |
@@ -156,8 +156,8 @@ Both variants are calibrated for WCAG AAA compliance and APCA perceptual comfort
 
 | Token | Group / Role | Hex | Luminance | Contrast vs `#fafafa` |
 | :--- | :--- | :--- | :--- | :--- |
-| **Peak Elements** | `@function`, `@type`, `@lsp.type.enumMember` | `#121214` | `0.01` | **17.9 : 1** (WCAG AAA) |
-| **Variables / Builtin Types** | `@variable`, `@property`, `@type.builtin` | `#27272a` | `0.02` | **14.3 : 1** (WCAG AAA) |
+| **Peak Elements** | `@function` (defs), `@type`, `@lsp.type.enumMember` | `#121214` | `0.01` | **17.9 : 1** (WCAG AAA) |
+| **Variables / Calls / Builtins** | `@variable`, `@function.call`, `@type.builtin` | `#27272a` | `0.02` | **14.3 : 1** (WCAG AAA) |
 | **Anchors & Returns (Tier 1)** | `@keyword.function`, `@keyword.type`, `@keyword.return` | `#203a6f` | `0.04` | **10.6 : 1** (WCAG AAA) |
 | **Control Flow (Tier 2)** | `@keyword.control`, `@keyword.repeat`, `@keyword.operator` | `#354f82` | `0.08` | **7.8 : 1** (WCAG AAA) |
 | **Quiet Glue (Tier 3)** | `@keyword` (`let`), `@keyword.modifier`, `@keyword.import` | `#53668d` | `0.13` | **5.5 : 1** (WCAG AA) |

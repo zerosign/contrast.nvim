@@ -12,8 +12,8 @@ Minimalist OLED-optimized Neovim colorscheme with Tree-sitter support.
 ## Color Hierarchy
 
 ```
-Functions / User Types    ██████████  Peak luminance (visual scanning anchors)
-Variables / Builtin Types ████████    Softened body text (anti-glare, 12.6:1 / 14.3:1)
+Func Defs / User Types    ██████████  Peak luminance (bold scanning anchors)
+Calls / Builtins / Vars   ████████    Softened body text (anti-glare, 12.6:1 / 14.3:1)
 Anchors & Returns         ████████    Primary accent (bold structural signposts)
 Control Flow              ███████     Secondary accent (same hue, softer luminance, italic)
 Quiet Glue / Modifiers    ██████      Tertiary accent (same hue, low-saturation slate)
@@ -162,8 +162,8 @@ Palettes are calculated once per accent hue and cached for instant switching wit
 ### Dark Mode (OLED pitch black)
 
 - **Background**: `#000000` (pure black, maximum OLED battery savings)
-- **Functions & User Types**: `#ededf0` (peak luminance scanning anchor, 18.0:1 contrast)
-- **Variables & Builtin Types**: `#c8c8cf` (softened anti-glare light gray, 12.6:1 contrast)
+- **Func Defs & User Types**: `#ededf0` (peak luminance scanning anchor, bold defs, 18.0:1 contrast)
+- **Calls, Builtins & Variables**: `#c8c8cf` (softened anti-glare light gray, 12.6:1 contrast)
 - **Anchors & Returns (`fn`, `struct`, `return`)**: `#a2b7e2` (primary accent, 10.4:1 contrast, bold)
 - **Control Flow (`if`, `match`, `while`)**: `#869dcb` (secondary accent, same hue, 7.7:1 contrast, italic)
 - **Quiet Glue (`let`, `mut`, `pub`, `use`)**: `#7486aa` (tertiary slate, same hue, 5.7:1 contrast)
@@ -174,8 +174,8 @@ Palettes are calculated once per accent hue and cached for instant switching wit
 ### Light Mode (Paper off-white)
 
 - **Background**: `#fafafa` (off-white, reduced glare)
-- **Functions & User Types**: `#121214` (peak contrast anchor, 17.9:1 contrast)
-- **Variables & Builtin Types**: `#27272a` (dark charcoal body text, 14.3:1 contrast)
+- **Func Defs & User Types**: `#121214` (peak contrast anchor, bold defs, 17.9:1 contrast)
+- **Calls, Builtins & Variables**: `#27272a` (dark charcoal body text, 14.3:1 contrast)
 - **Anchors & Returns (`fn`, `struct`, `return`)**: `#203a6f` (primary accent, 10.6:1 contrast, bold)
 - **Control Flow (`if`, `match`, `while`)**: `#354f82` (secondary accent, same hue, 7.8:1 contrast, italic)
 - **Quiet Glue (`let`, `mut`, `pub`, `use`)**: `#53668d` (tertiary slate, same hue, 5.5:1 contrast)

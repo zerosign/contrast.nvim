@@ -92,20 +92,20 @@ function M.build(p, config)
   hl("@keyword.directive", { fg = p.accent.tertiary })
   hl("@keyword.directive.define", { fg = p.accent.tertiary })
 
-  -- Functions: Peak crisp monochrome
-  hl("@function", with_style({ fg = p.fg_bright }, styles.functions))
-  hl("@function.builtin", with_style({ fg = p.fg_bright }, styles.functions))
-  hl("@function.call", with_style({ fg = p.fg_bright }, styles.functions))
-  hl("@function.declaration", with_style({ fg = p.fg_bright, bold = true }, styles.functions))
-  hl("@function.method", with_style({ fg = p.fg_bright }, styles.functions))
-  hl("@function.method.call", with_style({ fg = p.fg_bright }, styles.functions))
+  -- Functions: Bold peak monochrome for definitions; softened monochrome for calls
+  hl("@function", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@function.builtin", with_style({ fg = p.fg }, styles.functions))
+  hl("@function.call", with_style({ fg = p.fg }, styles.functions))
+  hl("@function.declaration", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@function.method", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@function.method.call", with_style({ fg = p.fg }, styles.functions))
 
   -- Macros
   hl("@function.macro", with_style({ fg = p.accent.primary, italic = true }, styles.keywords))
 
   -- Methods
-  hl("@method", with_style({ fg = p.fg_bright }, styles.functions))
-  hl("@method.call", with_style({ fg = p.fg_bright }, styles.functions))
+  hl("@method", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@method.call", with_style({ fg = p.fg }, styles.functions))
 
   -- Constructors
   hl("@constructor", with_style({ fg = p.fg_bright }, styles.types))
@@ -206,8 +206,12 @@ function M.build(p, config)
   hl("@lsp.type.parameter", { fg = p.fg_dim })
   hl("@lsp.type.property", { fg = p.fg })
   hl("@lsp.type.variable", { fg = p.fg })
-  hl("@lsp.type.function", { fg = p.fg_bright })
-  hl("@lsp.type.method", { fg = p.fg_bright })
+  hl("@lsp.type.function", {}) -- Defer to Tree-sitter @function (bold def) vs @function.call (soft call)
+  hl("@lsp.type.method", {})
+  hl("@lsp.typemod.function.declaration", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@lsp.typemod.function.definition", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@lsp.typemod.method.declaration", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
+  hl("@lsp.typemod.method.definition", vim.tbl_extend("force", styles.functions, { fg = p.fg_bright, bold = true }))
   hl("@lsp.type.macro", with_style({ fg = p.accent.primary, italic = true }, styles.keywords))
   hl("@lsp.type.keyword", {}) -- Defer to granular Tree-sitter @keyword.* captures
   hl("@lsp.type.comment", with_style({ fg = p.fg_muted }, styles.comments))
@@ -312,7 +316,7 @@ function M.build(p, config)
   hl("@decorator.python", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@attribute.python", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@variable.builtin.python", { fg = p.fg_dim })
-  hl("@function.builtin.python", with_style({ fg = p.fg_bright }, styles.functions))
+  hl("@function.builtin.python", with_style({ fg = p.fg }, styles.functions))
   hl("@string.special.python", { fg = p.accent.warm_dim })
   hl("@punctuation.special.python", { fg = p.accent.primary })
 
