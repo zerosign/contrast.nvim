@@ -2,6 +2,16 @@
 
 Minimalist OLED-optimized Neovim colorscheme with Tree-sitter support.
 
+## Preview
+
+### Dark (`contrast`)
+
+![contrast dark preview](docs/assets/preview-dark.jpg)
+
+### Light (`contrast-light`)
+
+![contrast light preview](docs/assets/preview-light.jpg)
+
 ## Design Philosophy
 
 - **Mono-scale color system**: Uses variations of a single hue family instead of multiple vibrant colors. Reduces cognitive load and eye fatigue.
