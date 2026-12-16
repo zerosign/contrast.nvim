@@ -14,14 +14,14 @@ Minimalist OLED-optimized Neovim colorscheme with Tree-sitter support.
 ```
 Functions / User Types    ██████████  Peak luminance (visual scanning anchors)
 Variables / Builtin Types ████████    Softened body text (anti-glare, 12.6:1 / 14.3:1)
-Declarations              ████████    Primary accent (bold structural signposts)
-Control Flow / Interfaces ████████    Secondary accent (hue - 22°, italic branches)
-Modifiers / Qualifiers    ██████      Tertiary accent (hue + 28°, italic qualifiers)
-Constants / Returns       ████████    Warm sand / bronze (data & early exits)
-Strings / Imports         ██████      Warm parchment / sepia
-Operators / Punctuation   ████        Syntax glue (subdued to prevent visual crowding)
-Comments                  ██          Muted, legible, non-distracting
-Gutter / Guides           █           Subtle background structure
+Anchors & Returns         ████████    Primary accent (bold structural signposts)
+Control Flow              ███████     Secondary accent (same hue, softer luminance, italic)
+Quiet Glue / Modifiers    ██████      Tertiary accent (same hue, low-saturation slate)
+Constants / Numbers       ████████    Warm sand / bronze (literals & constants only)
+Strings                   ██████      Warm parchment / sepia
+Operators / Docstrings    ████        Subdued secondary structure
+Paths / Brackets / Comm.  ██          Muted scaffolding (std::io::, {}, comments)
+Inlay Hints / Gutter      █           Ghost background structure
 ```
 
 ## Supported Languages
@@ -164,24 +164,24 @@ Palettes are calculated once per accent hue and cached for instant switching wit
 - **Background**: `#000000` (pure black, maximum OLED battery savings)
 - **Functions & User Types**: `#ededf0` (peak luminance scanning anchor, 18.0:1 contrast)
 - **Variables & Builtin Types**: `#c8c8cf` (softened anti-glare light gray, 12.6:1 contrast)
-- **Declarations (`fn`, `struct`, `let`)**: `#a1b7e3` (primary accent, 10.4:1 contrast, bold)
-- **Control Flow & Interfaces (`if`, `for`, `interface`)**: `#94c6db` (secondary accent, `hue - 22°`, 11.4:1 contrast, italic)
-- **Modifiers & Qualifiers (`pub`, `mut`, `dyn`)**: `#a59ddd` (tertiary accent, `hue + 28°`, 8.5:1 contrast, italic)
-- **Constants, Numbers & Returns**: `#d6c3a4` (clean warm sand, 12.2:1 contrast)
-- **Strings & Imports**: `#c1ad8b` (warm parchment, 9.6:1 contrast)
-- **Comments**: `#4c4c56` (quiet inline comments; docstrings at `#8e8e98`)
+- **Anchors & Returns (`fn`, `struct`, `return`)**: `#a2b7e2` (primary accent, 10.4:1 contrast, bold)
+- **Control Flow (`if`, `match`, `while`)**: `#869dcb` (secondary accent, same hue, 7.7:1 contrast, italic)
+- **Quiet Glue (`let`, `mut`, `pub`, `use`)**: `#7486aa` (tertiary slate, same hue, 5.7:1 contrast)
+- **Constants & Numbers**: `#d1be9e` (clean warm sand, 11.6:1 contrast)
+- **Strings**: `#bba886` (warm parchment, 9.1:1 contrast)
+- **Paths, Brackets & Comments**: `#52525c` (quiet scaffolding; docstrings at `#8e8e98`)
 
 ### Light Mode (Paper off-white)
 
 - **Background**: `#fafafa` (off-white, reduced glare)
 - **Functions & User Types**: `#121214` (peak contrast anchor, 17.9:1 contrast)
 - **Variables & Builtin Types**: `#27272a` (dark charcoal body text, 14.3:1 contrast)
-- **Declarations (`fn`, `struct`, `let`)**: `#1e3a71` (primary accent, 10.6:1 contrast, bold)
-- **Control Flow & Interfaces (`if`, `for`, `interface`)**: `#24607b` (secondary accent, `hue - 22°`, 6.6:1 contrast, italic)
-- **Modifiers & Qualifiers (`pub`, `mut`, `dyn`)**: `#342880` (tertiary accent, `hue + 28°`, 11.4:1 contrast, italic)
-- **Constants, Numbers & Returns**: `#775422` (deep warm bronze, 6.5:1 contrast)
-- **Strings & Imports**: `#856332` (rich warm sepia, 5.3:1 contrast)
-- **Comments**: `#797985` (clear muted tone, 4.1:1 contrast)
+- **Anchors & Returns (`fn`, `struct`, `return`)**: `#203a6f` (primary accent, 10.6:1 contrast, bold)
+- **Control Flow (`if`, `match`, `while`)**: `#354f82` (secondary accent, same hue, 7.8:1 contrast, italic)
+- **Quiet Glue (`let`, `mut`, `pub`, `use`)**: `#53668d` (tertiary slate, same hue, 5.5:1 contrast)
+- **Constants & Numbers**: `#775422` (deep warm bronze, 6.5:1 contrast)
+- **Strings**: `#856332` (rich warm sepia, 5.3:1 contrast)
+- **Paths, Brackets & Comments**: `#797985` (clear muted tone, 4.1:1 contrast)
 
 ## Plugin Support
 

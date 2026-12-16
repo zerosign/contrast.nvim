@@ -23,7 +23,7 @@ local base_dark = {
   fg            = "#c8c8cf",
   fg_bright     = "#ededf0",
   fg_dim        = "#8e8e98",
-  fg_muted      = "#4c4c56", -- Dimmed from #63636e for quieter inline comments
+  fg_muted      = "#52525c", -- Quiet inline comments, module paths (std::io::), and brackets
   fg_faint      = "#35353d", -- Dimmed slightly to preserve hierarchy below fg_muted
 
   cursor_line   = "#0d0d0d",
@@ -56,35 +56,28 @@ local base_light = {
 -- Accent generation (runs once per set_accent call)
 -- ============================================================================
 
---- Generate accent colors from a hue (0-360) with subtle analogous rotation
+--- Generate accent colors from a single hue (0-360), graded strictly by saturation and lightness
 ---@param hue number
 ---@param dark boolean
 ---@return table accent
 local function gen_accent(hue, dark)
-  -- Analogous offsets keep harmony across any user-configured base hue
-  -- e.g., at default hue 220 (blue):
-  --   primary   = 220° (crisp periwinkle/blue)
-  --   secondary = 198° (cool cyan-blue for control flow)
-  --   tertiary  = 248° (soft indigo-violet for modifiers/storage)
-  local h_primary   = hue % 360
-  local h_secondary = (hue - 22) % 360
-  local h_tertiary  = (hue + 28) % 360
+  hue = hue % 360
 
   if dark then
-    -- Dark mode: calibrated luminance hierarchy (passes WCAG AAA against OLED black)
+    -- Dark mode: single-hue luminance & saturation hierarchy (zero hue scatter on OLED)
     return {
-      primary   = color.hsl_to_hex(h_primary,   54, 76),
-      secondary = color.hsl_to_hex(h_secondary, 50, 72),
-      tertiary  = color.hsl_to_hex(h_tertiary,  48, 74),
-      warm      = color.hsl_to_hex(38, 38, 74),  -- clean warm sand / gold
-      warm_dim  = color.hsl_to_hex(38, 30, 65),  -- clean warm parchment
+      primary   = color.hsl_to_hex(hue, 52, 76), -- fn, return, break (crisp periwinkle)
+      secondary = color.hsl_to_hex(hue, 40, 66), -- if, match, while (softer blue-gray)
+      tertiary  = color.hsl_to_hex(hue, 24, 56), -- let, mut, pub, use (quiet slate)
+      warm      = color.hsl_to_hex(38, 36, 72),  -- literals & constants only
+      warm_dim  = color.hsl_to_hex(38, 28, 63),  -- strings
     }
   else
-    -- Light mode: rich saturation, calibrated low lightness for high contrast against #fafafa
+    -- Light mode: single-hue luminance & saturation hierarchy against #fafafa
     return {
-      primary   = color.hsl_to_hex(h_primary,   58, 28),
-      secondary = color.hsl_to_hex(h_secondary, 55, 31),
-      tertiary  = color.hsl_to_hex(h_tertiary,  52, 33),
+      primary   = color.hsl_to_hex(hue, 55, 28),
+      secondary = color.hsl_to_hex(hue, 42, 36),
+      tertiary  = color.hsl_to_hex(hue, 26, 44),
       warm      = color.hsl_to_hex(35, 55, 30),  -- deep warm bronze
       warm_dim  = color.hsl_to_hex(35, 45, 36),  -- rich warm sepia
     }
