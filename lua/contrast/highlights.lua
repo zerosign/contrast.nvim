@@ -49,32 +49,15 @@ function M.build(p, config)
   -- - Literals: warm sand & parchment
   -- - Supporting glue: subdued gray
 
-  -- Keywords: Structural flow & control
+  -- ==========================================================================
+  -- Keywords: Differentiated by semantic role (matching Emacs treesit, OLED-tuned)
+  -- ==========================================================================
+
+  -- 1. Core Declarations & Structural Definitions (fn, struct, impl, let, type)
+  --    Uses p.accent.primary + styles.keywords
   hl("@keyword", with_style({ fg = p.accent.primary }, styles.keywords))
   hl("@keyword.function", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.return", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.operator", { fg = p.accent.primary })
-  hl("@keyword.import", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.repeat", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.conditional", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.exception", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.coroutine", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.modifier", with_style({ fg = p.accent.primary }, styles.keywords))
   hl("@keyword.type", with_style({ fg = p.accent.primary }, styles.keywords))
-
-  -- Control flow keywords (if/else/for/while/match)
-  hl("@keyword.control", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.control.conditional", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.control.repeat", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.control.return", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.control.trycatch", with_style({ fg = p.accent.primary }, styles.keywords))
-
-  -- Storage class / modifiers (pub, static, const, mut, etc.)
-  hl("@keyword.storage", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.storage.modifier", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@keyword.storage.type", with_style({ fg = p.accent.primary }, styles.keywords))
-
-  -- Definitions: where names are being declared
   hl("@keyword.definition", with_style({ fg = p.accent.primary }, styles.keywords))
   hl("@keyword.definition.function", with_style({ fg = p.accent.primary }, styles.keywords))
   hl("@keyword.definition.method", with_style({ fg = p.accent.primary }, styles.keywords))
@@ -86,6 +69,39 @@ function M.build(p, config)
   hl("@keyword.definition.interface", with_style({ fg = p.accent.primary }, styles.keywords))
   hl("@keyword.definition.namespace", with_style({ fg = p.accent.primary }, styles.keywords))
   hl("@keyword.definition.module", with_style({ fg = p.accent.primary }, styles.keywords))
+
+  -- 2. Control Flow & Branching (if, else, match, switch, for, while, loop)
+  --    Rely on rotated secondary hue + italic rather than bold bloom on OLED
+  hl("@keyword.control", { fg = p.accent.secondary, italic = true })
+  hl("@keyword.control.conditional", { fg = p.accent.secondary, italic = true })
+  hl("@keyword.control.repeat", { fg = p.accent.secondary, italic = true })
+  hl("@keyword.conditional", { fg = p.accent.secondary, italic = true })
+  hl("@keyword.repeat", { fg = p.accent.secondary, italic = true })
+
+  -- 3. Early Exits & Exceptions (return, yield, break, continue, try, catch, throw)
+  --    Warm gold for returns (softer on OLED than high-saturation amber); diagnostic error for exceptions
+  hl("@keyword.return", { fg = p.accent.warm, bold = true })
+  hl("@keyword.control.return", { fg = p.accent.warm, bold = true })
+  hl("@keyword.exception", { fg = p.diagnostic.error, bold = true })
+  hl("@keyword.control.trycatch", { fg = p.diagnostic.error, bold = true })
+
+  -- 4. Visibility, Storage & Async Modifiers (pub, mut, const, static, async, await, unsafe)
+  --    Uses p.accent.tertiary, non-bold italic so qualifiers don't overpower declarations
+  hl("@keyword.modifier", { fg = p.accent.tertiary, italic = true })
+  hl("@keyword.storage", { fg = p.accent.tertiary, italic = true })
+  hl("@keyword.storage.modifier", { fg = p.accent.tertiary, italic = true })
+  hl("@keyword.storage.type", { fg = p.accent.tertiary, italic = true })
+  hl("@keyword.coroutine", { fg = p.accent.tertiary, bold = true })
+
+  -- 5. Imports, Modules & Preprocessor Directives (use, import, from, mod, package, #define)
+  --    Uses warm_dim + italic to separate dependency wiring from runtime logic
+  hl("@keyword.import", { fg = p.accent.warm_dim, italic = true })
+  hl("@keyword.directive", { fg = p.accent.warm_dim, italic = true })
+  hl("@keyword.directive.define", { fg = p.accent.warm_dim, italic = true })
+
+  -- 6. Word Operators (and, or, not, in, is, as, sizeof)
+  --    Regular weight secondary accent
+  hl("@keyword.operator", { fg = p.accent.secondary })
 
   -- Functions: Peak crisp monochrome
   hl("@function", with_style({ fg = p.fg_bright }, styles.functions))
@@ -106,13 +122,13 @@ function M.build(p, config)
   hl("@constructor", with_style({ fg = p.fg_bright }, styles.types))
   hl("@constructor.lua", { fg = p.fg })
 
-  -- Types: Peak crisp monochrome for instant legibility
+  -- Types: Granular differentiation between user types, builtins, and qualifiers
   hl("@type", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin", with_style({ fg = p.fg }, styles.types))
   hl("@type.definition", with_style({ fg = p.fg_bright, bold = true }, styles.types))
-  hl("@type.qualifier", with_style({ fg = p.accent.primary }, styles.keywords))
-  hl("@type.builtin.vim", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtinvim", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.qualifier", { fg = p.accent.tertiary, italic = true })
+  hl("@type.builtin.vim", with_style({ fg = p.fg }, styles.types))
+  hl("@type.builtinvim", with_style({ fg = p.fg }, styles.types))
 
   -- Namespaces and modules: Subdued gray so path prefixes don't drown type names
   hl("@namespace", { fg = p.fg_dim })
@@ -156,11 +172,11 @@ function M.build(p, config)
   hl("@comment.note", { fg = p.diagnostic.hint, italic = true })
   hl("@comment.fix", { fg = p.diagnostic.info, italic = true, bold = true })
 
-  -- Punctuation: Very subtle
+  -- Punctuation: Very subtle (except special interpolation/format delimiters)
   hl("@punctuation", { fg = p.fg_dim })
   hl("@punctuation.delimiter", { fg = p.fg_dim })
   hl("@punctuation.bracket", { fg = p.fg_dim })
-  hl("@punctuation.special", { fg = p.fg_dim })
+  hl("@punctuation.special", { fg = p.accent.primary })
 
   -- Operators
   hl("@operator", { fg = p.fg_dim })
@@ -188,13 +204,15 @@ function M.build(p, config)
   -- ==========================================================================
   -- LSP Semantic Tokens (Neovim 0.9+)
   -- ==========================================================================
-  hl("@lsp.type.class", { fg = p.fg_bright })
-  hl("@lsp.type.enum", { fg = p.fg_bright })
-  hl("@lsp.type.enumMember", { fg = p.fg_bright })
-  hl("@lsp.type.interface", { fg = p.fg_bright })
-  hl("@lsp.type.struct", { fg = p.fg_bright })
-  hl("@lsp.type.type", { fg = p.fg_bright })
-  hl("@lsp.type.typeParameter", { fg = p.fg_bright })
+  hl("@lsp.type.class", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@lsp.type.enum", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@lsp.type.enumMember", { fg = p.accent.warm })
+  hl("@lsp.type.interface", { fg = p.accent.secondary })
+  hl("@lsp.type.struct", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@lsp.type.type", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@lsp.type.typeParameter", { fg = p.accent.tertiary, italic = true })
+  hl("@lsp.type.builtinType", with_style({ fg = p.fg }, styles.types))
+  hl("@lsp.type.lifetime", { fg = p.accent.tertiary, italic = true })
   hl("@lsp.type.namespace", { fg = p.fg_dim })
   hl("@lsp.type.parameter", { fg = p.fg_dim })
   hl("@lsp.type.property", { fg = p.fg })
@@ -202,7 +220,7 @@ function M.build(p, config)
   hl("@lsp.type.function", { fg = p.fg_bright })
   hl("@lsp.type.method", { fg = p.fg_bright })
   hl("@lsp.type.macro", with_style({ fg = p.accent.primary, italic = true }, styles.keywords))
-  hl("@lsp.type.keyword", with_style({ fg = p.accent.primary }, styles.keywords))
+  hl("@lsp.type.keyword", {}) -- Defer to granular Tree-sitter @keyword.* captures
   hl("@lsp.type.comment", with_style({ fg = p.fg_muted }, styles.comments))
   hl("@lsp.type.string", { fg = p.accent.warm_dim })
   hl("@lsp.type.number", { fg = p.accent.warm })
@@ -218,17 +236,17 @@ function M.build(p, config)
   hl("@type.rust", with_style({ fg = p.fg_bright }, styles.types))
   hl("@lsp.type.class.rust", with_style({ fg = p.fg_bright }, styles.types))
   hl("@lsp.type.enum.rust", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@lsp.type.enumMember.rust", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@lsp.type.enumMember.rust", { fg = p.accent.warm })
   hl("@lsp.type.struct.rust", with_style({ fg = p.fg_bright }, styles.types))
   hl("@lsp.type.type.rust", with_style({ fg = p.fg_bright }, styles.types))
   hl("@attribute.rust", with_style({ fg = p.fg_dim }, styles.attributes))
-  hl("@lifetime.rust", { fg = p.accent.primary })
-  hl("@attribute.lifetime.rust", { fg = p.accent.primary })
+  hl("@lifetime.rust", { fg = p.accent.tertiary, italic = true })
+  hl("@attribute.lifetime.rust", { fg = p.accent.tertiary, italic = true })
   hl("@function.macro.rust", with_style({ fg = p.accent.primary, italic = true }, styles.keywords))
 
   -- Go
   hl("@type.go", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.go", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.go", with_style({ fg = p.fg }, styles.types))
   hl("@type.definition.go", with_style({ fg = p.fg_bright, bold = true }, styles.types))
   hl("@module.go", { fg = p.fg_dim })
   hl("@package.go", { fg = p.fg_dim })
@@ -237,9 +255,9 @@ function M.build(p, config)
   -- TypeScript / JavaScript / JSX / TSX
   hl("@type.typescript", with_style({ fg = p.fg_bright }, styles.types))
   hl("@type.javascript", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.typescript", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.javascript", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@lsp.type.interface.typescript", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.typescript", with_style({ fg = p.fg }, styles.types))
+  hl("@type.builtin.javascript", with_style({ fg = p.fg }, styles.types))
+  hl("@lsp.type.interface.typescript", { fg = p.accent.secondary })
   hl("@lsp.type.type.typescript", with_style({ fg = p.fg_bright }, styles.types))
   hl("@lsp.type.class.typescript", with_style({ fg = p.fg_bright }, styles.types))
   hl("@tag.tsx", { fg = p.fg_bright })
@@ -264,19 +282,19 @@ function M.build(p, config)
 
   -- Java
   hl("@type.java", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.java", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.java", with_style({ fg = p.fg }, styles.types))
   hl("@type.annotation.java", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@module.java", { fg = p.fg_dim })
 
   -- Scala
   hl("@type.scala", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.scala", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.scala", with_style({ fg = p.fg }, styles.types))
   hl("@module.scala", { fg = p.fg_dim })
   hl("@interpolation.scala", { fg = p.accent.primary })
 
   -- Kotlin
   hl("@type.kotlin", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.kotlin", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.kotlin", with_style({ fg = p.fg }, styles.types))
   hl("@type.annotation.kotlin", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@attribute.kotlin", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@annotation.kotlin", with_style({ fg = p.fg_dim }, styles.attributes))
@@ -286,14 +304,14 @@ function M.build(p, config)
 
   -- OCaml
   hl("@type.ocaml", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.ocaml", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.ocaml", with_style({ fg = p.fg }, styles.types))
   hl("@module.ocaml", { fg = p.fg_dim })
   hl("@constructor.ocaml", with_style({ fg = p.fg_bright }, styles.types))
   hl("@operator.ocaml", { fg = p.fg_dim })
 
   -- Julia
   hl("@type.julia", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.julia", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.julia", with_style({ fg = p.fg }, styles.types))
   hl("@module.julia", { fg = p.fg_dim })
   hl("@function.macro.julia", with_style({ fg = p.accent.primary, italic = true }, styles.keywords))
   hl("@macro.julia", with_style({ fg = p.accent.primary, italic = true }, styles.keywords))
@@ -301,7 +319,7 @@ function M.build(p, config)
 
   -- Python
   hl("@type.python", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.python", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.python", with_style({ fg = p.fg }, styles.types))
   hl("@decorator.python", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@attribute.python", with_style({ fg = p.fg_dim }, styles.attributes))
   hl("@variable.builtin.python", { fg = p.fg_dim })
@@ -357,8 +375,8 @@ function M.build(p, config)
   -- C/C++
   hl("@type.c", with_style({ fg = p.fg_bright }, styles.types))
   hl("@type.cpp", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.c", with_style({ fg = p.fg_bright }, styles.types))
-  hl("@type.builtin.cpp", with_style({ fg = p.fg_bright }, styles.types))
+  hl("@type.builtin.c", with_style({ fg = p.fg }, styles.types))
+  hl("@type.builtin.cpp", with_style({ fg = p.fg }, styles.types))
 
   -- Zig
   hl("@type.zig", with_style({ fg = p.fg_bright }, styles.types))
@@ -391,7 +409,9 @@ function M.build(p, config)
   -- General UI
   hl("Normal", { fg = p.fg, bg = p.bg })
   hl("NormalFloat", { fg = p.fg, bg = surface_bg })
-  hl("NormalNC", { fg = p.fg_dim, bg = p.bg })
+  -- Subtle #070707 lift + dimmed base text separates unfocused splits cleanly on OLED
+  hl("NormalNC", { fg = p.fg_muted, bg = is_dark and "#070707" or p.bg_dim })
+  hl("ContrastInactiveSyntax", { fg = p.fg_dim })
 
   -- Cursor
   hl("Cursor", { fg = p.bg, bg = p.fg })

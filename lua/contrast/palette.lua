@@ -23,8 +23,8 @@ local base_dark = {
   fg            = "#c8c8cf",
   fg_bright     = "#ededf0",
   fg_dim        = "#8e8e98",
-  fg_muted      = "#63636e",
-  fg_faint      = "#3f3f48",
+  fg_muted      = "#4c4c56", -- Dimmed from #63636e for quieter inline comments
+  fg_faint      = "#35353d", -- Dimmed slightly to preserve hierarchy below fg_muted
 
   cursor_line   = "#0d0d0d",
   indent        = "#18181c",
@@ -56,26 +56,35 @@ local base_light = {
 -- Accent generation (runs once per set_accent call)
 -- ============================================================================
 
---- Generate accent colors from a hue (0-360)
+--- Generate accent colors from a hue (0-360) with subtle analogous rotation
 ---@param hue number
 ---@param dark boolean
 ---@return table accent
 local function gen_accent(hue, dark)
+  -- Analogous offsets keep harmony across any user-configured base hue
+  -- e.g., at default hue 220 (blue):
+  --   primary   = 220° (crisp periwinkle/blue)
+  --   secondary = 198° (cool cyan-blue for control flow)
+  --   tertiary  = 248° (soft indigo-violet for modifiers/storage)
+  local h_primary   = hue % 360
+  local h_secondary = (hue - 22) % 360
+  local h_tertiary  = (hue + 28) % 360
+
   if dark then
     -- Dark mode: calibrated luminance hierarchy (passes WCAG AAA against OLED black)
     return {
-      primary   = color.hsl_to_hex(hue, 52, 76),
-      secondary = color.hsl_to_hex(hue, 42, 68),
-      tertiary  = color.hsl_to_hex(hue, 38, 62),
+      primary   = color.hsl_to_hex(h_primary,   54, 76),
+      secondary = color.hsl_to_hex(h_secondary, 50, 72),
+      tertiary  = color.hsl_to_hex(h_tertiary,  48, 74),
       warm      = color.hsl_to_hex(38, 38, 74),  -- clean warm sand / gold
       warm_dim  = color.hsl_to_hex(38, 30, 65),  -- clean warm parchment
     }
   else
     -- Light mode: rich saturation, calibrated low lightness for high contrast against #fafafa
     return {
-      primary   = color.hsl_to_hex(hue, 55, 28),
-      secondary = color.hsl_to_hex(hue, 45, 34),
-      tertiary  = color.hsl_to_hex(hue, 40, 39),
+      primary   = color.hsl_to_hex(h_primary,   58, 28),
+      secondary = color.hsl_to_hex(h_secondary, 55, 31),
+      tertiary  = color.hsl_to_hex(h_tertiary,  52, 33),
       warm      = color.hsl_to_hex(35, 55, 30),  -- deep warm bronze
       warm_dim  = color.hsl_to_hex(35, 45, 36),  -- rich warm sepia
     }

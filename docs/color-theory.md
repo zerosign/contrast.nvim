@@ -17,44 +17,43 @@ A true **mono-scale + accent** system operates on strict visual hierarchy:
 
 ---
 
-## 2. The 4-Layer Semantic Model (Why 1 Accent is Enough)
+## 2. The 4-Layer Semantic Model & Analogous Keyword Separation
 
-In typed languages (such as Rust, TypeScript, Go, Java), attempting to use multiple accent tiers (e.g., `primary` for keywords, `secondary` for attributes, `tertiary` for types) creates a **"Blue Soup"**:
-- Keywords are blue
-- Attributes (`#[derive]`, `#[from]`) are blue
-- Types (`Result`, `Vec`, `String`, `StorageError`) are blue
-- Modules (`thiserror`, `redb`, `std::io`) are blue
-- Enum variants (`Database`, `Transaction`) are blue
+In typed languages (such as Rust, TypeScript, Go, Java), attempting to color every construct with unrelated accent tiers (e.g., coloring types, attributes, modules, and enum variants all in the accent hue) creates a **"Blue Soup"** where 70%–80% of the buffer shares one hue and the eye cannot separate structure from data types.
 
-When 70%–80% of the buffer is tinted with the same hue, it ceases to be an accent. The eye cannot distinguish between a keyword, a type, and an attribute.
+At the same time, collapsing *every* keyword capture (`fn`, `if`, `return`, `pub`, `use`) into a single flat `@keyword` color and letting LSP semantic tokens (`@lsp.type.keyword`) override Tree-sitter flattens the syntactic discernment that Emacs `treesit` (`treesit-font-lock-level` 3–4) provides out of the box.
 
 ### The Correct Model:
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. Structural Anchors (10-15%)  → THE SINGLE ACCENT HUE     │
-│    Keywords (fn, pub, enum, let, if, return, use)           │
+│ 1. Structural Anchors (10-15%)  → ANALOGOUS ACCENT TRIAD    │
+│    Declarations (fn, struct, let)      [Primary: hue]       │
+│    Control flow (if, match, for)       [Secondary: hue-22°] │
+│    Modifiers & qualifiers (pub, mut)   [Tertiary: hue+28°]  │
+│    Early exits (return) & imports      [Warm / Warm Dim]    │
 ├─────────────────────────────────────────────────────────────┤
 │ 2. Core Substance (50-60%)      → CRISP MONOCHROME          │
-│    Types & Structs (StorageError, Result, Vec)   [Peak White]│
-│    Functions & Calls (list_names, split_once)    [Peak White]│
-│    Variables & Fields (rtx, names, tmpls)        [Soft Gray] │
+│    User Types & Functions (Result, fn) [Peak White]         │
+│    Builtin Types & Variables (i32, x)  [Soft Gray]          │
+│    Interfaces & Enum Members           [Secondary / Warm]   │
 ├─────────────────────────────────────────────────────────────┤
 │ 3. Data Literals (15-20%)       → WARM TONES                │
-│    Numbers, Booleans (0, 42, true)               [Sand]      │
-│    Strings ("Database error", '/')               [Parchment] │
+│    Numbers, Booleans (0, 42, true)     [Sand]               │
+│    Strings ("Database error", '/')     [Parchment]          │
 ├─────────────────────────────────────────────────────────────┤
 │ 4. Supporting Glue (15-20%)     → SUBDUED MONOCHROME        │
-│    Operators & Delimiters (::, ->, ?, =, +)      [Mid Gray]  │
-│    Attributes & Modules (#[derive], redb::)      [Muted Italic│
-│    Comments & Inlay Hints (: ReadTransaction)    [Ghost Gray]│
+│    Operators & Delimiters (::, ->, =)  [Mid Gray]           │
+│    Attributes & Modules (#[derive])    [Muted Italic]       │
+│    Comments & Inlay Hints              [Quiet / Ghost Gray] │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-Now, every visual channel carries unambiguous meaning:
-- **Accent (Blue/Teal):** Tells you *how the program flows* (control syntax).
-- **Crisp White (Peak):** Identifies *what data structures and functions exist*.
-- **Warm Sand:** Distinguishes *runtime data literals*.
-- **Muted Gray:** Keeps compiler metadata (`#[derive]`) and path prefixes (`std::io::`) from competing with the actual types.
+By rotating `secondary` (`hue - 22°`) and `tertiary` (`hue + 28°`) analogously around the configured base hue and clearing `@lsp.type.keyword` (`{}`), Tree-sitter's granular `@keyword.*` captures remain intact:
+- **Declarations (`primary`):** Mark definitions (`fn`, `struct`, `impl`, `let`, `type`).
+- **Control Flow (`secondary`, italic):** Make branches (`if`, `else`, `match`, `for`, `while`) and word operators (`and`, `or`, `in`) distinct without heavy bold weight.
+- **Modifiers (`tertiary`, italic):** Keep qualifiers (`pub`, `mut`, `const`, `async`, `dyn`, generics `T`, lifetimes `'a`) visually subordinate to the names they modify.
+- **Early Exits & Imports (`warm` / `warm_dim`):** Highlight `return` (warm gold bold) and `use`/`import`/`#define` (warm parchment italic) cleanly.
+- **Crisp Monochrome (`fg_bright` / `fg`):** Keep user-defined types and functions at peak luminance while softening built-in primitives (`i32`, `bool`, `String`) to `fg`.
 
 ---
 
@@ -107,6 +106,14 @@ At only 10%–12% saturation, warm hues (orange/yellow/brown) fall into an optic
 
 ---
 
+### E. OLED Bold Bloom, LSP Overrides, and Distraction-Free Window Dimming
+- **Avoiding Bold Bloom on Control Flow:** On self-emissive OLED subpixel layouts, dense `bold` colored glyphs can bloom slightly on `#000000`. Control-flow keywords (`@keyword.control`, `@keyword.conditional`, `@keyword.repeat`) rely on the rotated `secondary` hue + `italic` without `bold`, reserving `bold` for high-signal anchors (`@keyword.return`, `@function.declaration`, `@type.definition`, and core declarations).
+- **Softer Early Exits:** `@keyword.return` uses `accent.warm` (`#d6c3a4`) rather than high-saturation amber (`diagnostic.warn`) so frequent early returns remain calm during long reading sessions.
+- **LSP Semantic Token Cooperation:** Setting `@lsp.type.keyword` to `{}` prevents LSP servers from painting over granular Tree-sitter `@keyword.*` captures, while `@lsp.type.interface` (`accent.secondary`), `@lsp.type.enumMember` (`accent.warm`), `@lsp.type.typeParameter` / `@lsp.type.lifetime` (`accent.tertiary`, italic), and `@lsp.type.builtinType` (`fg`) refine type clarity.
+- **Quieter Comments & Inactive Splits:** Dark-mode `fg_muted` is stepped down to `#4c4c56` (below `@comment.documentation` at `#8e8e98`) and `fg_faint` to `#35353d`. Unfocused splits use `NormalNC` (`#070707` on OLED) and remap active syntax captures to `ContrastInactiveSyntax` (`fg_dim`) when `dim_inactive = true`.
+
+---
+
 ## 4. Git & Diff Ergonomics (Neogit / Diffview)
 
 By default, git tools often fall back to aggressive primary colors:
@@ -129,17 +136,18 @@ Both variants are calibrated for WCAG AAA compliance and APCA perceptual comfort
 
 | Token | Group / Role | Hex | Luminance | Contrast vs `#000000` |
 | :--- | :--- | :--- | :--- | :--- |
-| **Peak Elements** | `@function`, `@type`, Constructors | `#ededf0` | `0.85` | **18.0 : 1** (WCAG AAA) |
-| **Variables / Identifiers** | `@variable`, `@property` | `#c8c8cf` | `0.58` | **12.6 : 1** (WCAG AAA, anti-glare) |
-| **Keywords** | `@keyword`, Control flow | `#a2b7e2` | `0.47` | **10.4 : 1** (WCAG AAA) |
-| **Constants / Numbers** | `@constant`, `@number` | `#d6c3a4` | `0.56` | **12.2 : 1** (WCAG AAA) |
-| **Strings** | `@string`, `@character` | `#c1ad8b` | `0.43` | **9.6 : 1** (WCAG AAA) |
+| **Peak Elements** | `@function`, `@type` (user), Constructors | `#ededf0` | `0.85` | **18.0 : 1** (WCAG AAA) |
+| **Variables / Builtin Types** | `@variable`, `@property`, `@type.builtin` | `#c8c8cf` | `0.58` | **12.6 : 1** (WCAG AAA, anti-glare) |
+| **Declarations** | `@keyword`, `@keyword.function`, `@keyword.type` | `#a1b7e3` | `0.47` | **10.4 : 1** (WCAG AAA) |
+| **Control Flow / Interfaces** | `@keyword.control`, `@keyword.operator`, `@lsp.type.interface` | `#94c6db` | `0.52` | **11.4 : 1** (WCAG AAA) |
+| **Modifiers / Generics** | `@keyword.modifier`, `@keyword.storage`, `@type.qualifier` | `#a59ddd` | `0.37` | **8.5 : 1** (WCAG AAA) |
+| **Constants / Returns / Enums** | `@constant`, `@number`, `@keyword.return`, `@lsp.type.enumMember` | `#d6c3a4` | `0.56` | **12.2 : 1** (WCAG AAA) |
+| **Strings / Imports** | `@string`, `@character`, `@keyword.import` | `#c1ad8b` | `0.43` | **9.6 : 1** (WCAG AAA) |
 | **Diff Additions** | `DiffAdd`, `NeogitDiffAdd` | `#a3dcbf` on `#14241c` | `0.65` | **10.2 : 1** (Gentle mint) |
 | **Diff Deletions** | `DiffDelete`, `NeogitDiffDelete` | `#dca3a3` on `#241414` | `0.45` | **7.8 : 1** (Gentle coral) |
-| **Operators / Punctuation** | `@operator`, `@punctuation` | `#8e8e98` | `0.27` | **6.5 : 1** (Secondary structure) |
-| **Attributes / Modules** | `@attribute`, `@module` | `#8e8e98` | `0.27` | **6.5 : 1** (Subdued italic) |
-| **Comments** | `@comment` | `#63636e` | `0.13` | **3.5 : 1** (Legible, non-distracting) |
-| **Inlay Hints / Gutter** | `LspInlayHint`, `LineNr` | `#3f3f48` | `0.05` | **2.0 : 1** (Quiet ghost text) |
+| **Operators / Doc Comments** | `@operator`, `@punctuation`, `@comment.documentation` | `#8e8e98` | `0.27` | **6.5 : 1** (Secondary structure) |
+| **Comments** | `@comment`, `@lsp.type.comment` | `#4c4c56` | `0.07` | **2.5 : 1** (Quiet inline comments) |
+| **Inlay Hints / Gutter** | `LspInlayHint`, `LineNr` | `#35353d` | `0.04` | **1.7 : 1** (Quiet ghost text) |
 
 ---
 
@@ -147,16 +155,17 @@ Both variants are calibrated for WCAG AAA compliance and APCA perceptual comfort
 
 | Token | Group / Role | Hex | Luminance | Contrast vs `#fafafa` |
 | :--- | :--- | :--- | :--- | :--- |
-| **Peak Elements** | `@function`, `@type`, Constructors | `#121214` | `0.01` | **17.9 : 1** (WCAG AAA) |
-| **Variables / Identifiers** | `@variable`, `@property` | `#27272a` | `0.02` | **14.3 : 1** (WCAG AAA) |
-| **Keywords** | `@keyword`, Control flow | `#203a6f` | `0.04` | **10.6 : 1** (WCAG AAA) |
-| **Constants / Numbers** | `@constant`, `@number` | `#775422` | `0.10` | **6.5 : 1** (WCAG AA+) |
-| **Strings** | `@string`, `@character` | `#856332` | `0.14` | **5.3 : 1** (WCAG AA) |
+| **Peak Elements** | `@function`, `@type` (user), Constructors | `#121214` | `0.01` | **17.9 : 1** (WCAG AAA) |
+| **Variables / Builtin Types** | `@variable`, `@property`, `@type.builtin` | `#27272a` | `0.02` | **14.3 : 1** (WCAG AAA) |
+| **Declarations** | `@keyword`, `@keyword.function`, `@keyword.type` | `#1e3a71` | `0.04` | **10.6 : 1** (WCAG AAA) |
+| **Control Flow / Interfaces** | `@keyword.control`, `@keyword.operator`, `@lsp.type.interface` | `#24607b` | `0.10` | **6.6 : 1** (WCAG AA+) |
+| **Modifiers / Generics** | `@keyword.modifier`, `@keyword.storage`, `@type.qualifier` | `#342880` | `0.04` | **11.4 : 1** (WCAG AAA) |
+| **Constants / Returns / Enums** | `@constant`, `@number`, `@keyword.return`, `@lsp.type.enumMember` | `#775422` | `0.10` | **6.5 : 1** (WCAG AA+) |
+| **Strings / Imports** | `@string`, `@character`, `@keyword.import` | `#856332` | `0.14` | **5.3 : 1** (WCAG AA) |
 | **Diff Additions** | `DiffAdd`, `NeogitDiffAdd` | `#196640` on `#e2f3eb` | `0.11` | **7.5 : 1** (Rich forest green) |
 | **Diff Deletions** | `DiffDelete`, `NeogitDiffDelete` | `#832121` on `#f4e6e6` | `0.09` | **8.2 : 1** (Rich crimson) |
-| **Operators / Punctuation** | `@operator`, `@punctuation` | `#5c5c66` | `0.11` | **6.3 : 1** (Secondary structure) |
-| **Attributes / Modules** | `@attribute`, `@module` | `#5c5c66` | `0.11` | **6.3 : 1** (Subdued italic) |
-| **Comments** | `@comment` | `#797985` | `0.19` | **4.1 : 1** (Legible, non-distracting) |
+| **Operators / Doc Comments** | `@operator`, `@punctuation`, `@comment.documentation` | `#5c5c66` | `0.11` | **6.3 : 1** (Secondary structure) |
+| **Comments** | `@comment`, `@lsp.type.comment` | `#797985` | `0.19` | **4.1 : 1** (Legible, non-distracting) |
 | **Inlay Hints / Gutter** | `LspInlayHint`, `LineNr` | `#a6a6b2` | `0.39` | **2.3 : 1** (Quiet ghost text) |
 
 ---

@@ -17,6 +17,9 @@ M.config = {
   -- Cursor line: highlight current line
   cursorline = true,
 
+  -- Dim inactive windows (text + syntax groups) for distraction-free reading
+  dim_inactive = true,
+
   -- Granular font weight and style configuration
   styles = {
     keywords   = { bold = true },
@@ -29,6 +32,85 @@ M.config = {
 
 local palette = require("contrast.palette")
 local highlights = require("contrast.highlights")
+
+local inactive_syntax_groups = {
+  "@keyword",
+  "@keyword.function",
+  "@keyword.type",
+  "@keyword.definition",
+  "@keyword.control",
+  "@keyword.control.conditional",
+  "@keyword.control.repeat",
+  "@keyword.control.return",
+  "@keyword.control.trycatch",
+  "@keyword.conditional",
+  "@keyword.repeat",
+  "@keyword.return",
+  "@keyword.exception",
+  "@keyword.modifier",
+  "@keyword.storage",
+  "@keyword.storage.modifier",
+  "@keyword.storage.type",
+  "@keyword.coroutine",
+  "@keyword.import",
+  "@keyword.directive",
+  "@keyword.directive.define",
+  "@keyword.operator",
+  "@function",
+  "@function.builtin",
+  "@function.call",
+  "@function.declaration",
+  "@function.method",
+  "@function.method.call",
+  "@function.macro",
+  "@method",
+  "@method.call",
+  "@type",
+  "@type.builtin",
+  "@type.definition",
+  "@type.qualifier",
+  "@constructor",
+  "@string",
+  "@string.regexp",
+  "@string.escape",
+  "@string.special",
+  "@character",
+  "@constant",
+  "@constant.builtin",
+  "@constant.macro",
+  "@boolean",
+  "@number",
+  "@number.float",
+  "@lsp.type.class",
+  "@lsp.type.struct",
+  "@lsp.type.interface",
+  "@lsp.type.enum",
+  "@lsp.type.enumMember",
+  "@lsp.type.type",
+  "@lsp.type.typeParameter",
+  "@lsp.type.builtinType",
+  "@lsp.type.function",
+  "@lsp.type.method",
+  "@lsp.type.macro",
+  "@lsp.type.string",
+  "@lsp.type.number",
+  "@lsp.type.boolean",
+  "@lsp.type.lifetime",
+}
+
+local function build_inactive_winhighlight()
+  local mappings = { "Normal:NormalNC" }
+  for _, group in ipairs(inactive_syntax_groups) do
+    mappings[#mappings + 1] = group .. ":ContrastInactiveSyntax"
+  end
+  return table.concat(mappings, ",")
+end
+
+local inactive_winhighlight = build_inactive_winhighlight()
+
+local function is_contrast_active()
+  return vim.g.colors_name == "contrast" or vim.g.colors_name == "contrast-light"
+end
 
 --- Apply highlight groups based on current vim.o.background
 function M.load()
@@ -139,13 +221,37 @@ function M.setup(opts)
     palette.set_accent(M.config.accent)
   end
 
+  local group = vim.api.nvim_create_augroup("ContrastTheme", { clear = true })
+
   -- Re-apply when background changes
   vim.api.nvim_create_autocmd("OptionSet", {
+    group = group,
     pattern = "background",
     callback = function()
       M.load()
     end,
   })
+
+  -- Dim inactive windows and syntax groups for distraction-free reading
+  if M.config.dim_inactive then
+    vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
+      group = group,
+      callback = function()
+        if is_contrast_active() and vim.bo.buftype == "" then
+          vim.wo.winhighlight = inactive_winhighlight
+        end
+      end,
+    })
+
+    vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
+      group = group,
+      callback = function()
+        if vim.wo.winhighlight == inactive_winhighlight then
+          vim.wo.winhighlight = ""
+        end
+      end,
+    })
+  end
 end
 
 return M

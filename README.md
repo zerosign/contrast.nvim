@@ -12,13 +12,13 @@ Minimalist OLED-optimized Neovim colorscheme with Tree-sitter support.
 ## Color Hierarchy
 
 ```
-Functions / Declarations  ██████████  Peak luminance (visual scanning anchors)
-Variables / Identifiers   ████████    Softened body text (anti-glare, 12:1 - 14:1)
-Keywords / Control flow   ████████    Primary accent (bold, high-clarity structural signposts)
-Constants / Numbers       ████████    Warm sand / bronze (clean data distinction)
-Strings                   ██████      Warm parchment / sepia
-Storage / Modifiers       ██████      Secondary accent
-Types / Constructors      ██████      Tertiary accent (calibrated for 7:1+ contrast)
+Functions / User Types    ██████████  Peak luminance (visual scanning anchors)
+Variables / Builtin Types ████████    Softened body text (anti-glare, 12.6:1 / 14.3:1)
+Declarations              ████████    Primary accent (bold structural signposts)
+Control Flow / Interfaces ████████    Secondary accent (hue - 22°, italic branches)
+Modifiers / Qualifiers    ██████      Tertiary accent (hue + 28°, italic qualifiers)
+Constants / Returns       ████████    Warm sand / bronze (data & early exits)
+Strings / Imports         ██████      Warm parchment / sepia
 Operators / Punctuation   ████        Syntax glue (subdued to prevent visual crowding)
 Comments                  ██          Muted, legible, non-distracting
 Gutter / Guides           █           Subtle background structure
@@ -83,6 +83,9 @@ require("contrast").setup({
 
   -- Highlight current line
   cursorline = true,
+
+  -- Dim inactive windows (text + syntax groups) for distraction-free reading
+  dim_inactive = true,
 
   -- Granular font weight & style customization
   styles = {
@@ -159,23 +162,25 @@ Palettes are calculated once per accent hue and cached for instant switching wit
 ### Dark Mode (OLED pitch black)
 
 - **Background**: `#000000` (pure black, maximum OLED battery savings)
-- **Functions**: `#ededf0` (peak luminance scanning anchor, 18:1 contrast)
-- **Text / Variables**: `#c8c8cf` (softened anti-glare light gray, 12.6:1 contrast)
-- **Keywords**: `#a2b7e2` (crisp high-clarity accent, 10.4:1 contrast, bold)
-- **Types**: `#7992c3` (calibrated tertiary accent, 6.7:1 contrast, never unreadable)
-- **Constants & Numbers**: `#d6c3a4` (clean warm sand, 12.2:1 contrast)
-- **Strings**: `#c1ad8b` (warm parchment, 9.6:1 contrast)
-- **Comments**: `#63636e` (legible, non-distracting)
+- **Functions & User Types**: `#ededf0` (peak luminance scanning anchor, 18.0:1 contrast)
+- **Variables & Builtin Types**: `#c8c8cf` (softened anti-glare light gray, 12.6:1 contrast)
+- **Declarations (`fn`, `struct`, `let`)**: `#a1b7e3` (primary accent, 10.4:1 contrast, bold)
+- **Control Flow & Interfaces (`if`, `for`, `interface`)**: `#94c6db` (secondary accent, `hue - 22°`, 11.4:1 contrast, italic)
+- **Modifiers & Qualifiers (`pub`, `mut`, `dyn`)**: `#a59ddd` (tertiary accent, `hue + 28°`, 8.5:1 contrast, italic)
+- **Constants, Numbers & Returns**: `#d6c3a4` (clean warm sand, 12.2:1 contrast)
+- **Strings & Imports**: `#c1ad8b` (warm parchment, 9.6:1 contrast)
+- **Comments**: `#4c4c56` (quiet inline comments; docstrings at `#8e8e98`)
 
 ### Light Mode (Paper off-white)
 
 - **Background**: `#fafafa` (off-white, reduced glare)
-- **Functions**: `#121214` (peak contrast anchor, 17.9:1 contrast)
-- **Text / Variables**: `#27272a` (dark charcoal body text, 14.3:1 contrast)
-- **Keywords**: `#203a6f` (rich deep accent, 10.6:1 contrast, bold)
-- **Types**: `#3c568b` (crisp tertiary accent, 6.9:1 contrast)
-- **Constants & Numbers**: `#775422` (deep warm bronze, 6.5:1 contrast)
-- **Strings**: `#856332` (rich warm sepia, 5.3:1 contrast)
+- **Functions & User Types**: `#121214` (peak contrast anchor, 17.9:1 contrast)
+- **Variables & Builtin Types**: `#27272a` (dark charcoal body text, 14.3:1 contrast)
+- **Declarations (`fn`, `struct`, `let`)**: `#1e3a71` (primary accent, 10.6:1 contrast, bold)
+- **Control Flow & Interfaces (`if`, `for`, `interface`)**: `#24607b` (secondary accent, `hue - 22°`, 6.6:1 contrast, italic)
+- **Modifiers & Qualifiers (`pub`, `mut`, `dyn`)**: `#342880` (tertiary accent, `hue + 28°`, 11.4:1 contrast, italic)
+- **Constants, Numbers & Returns**: `#775422` (deep warm bronze, 6.5:1 contrast)
+- **Strings & Imports**: `#856332` (rich warm sepia, 5.3:1 contrast)
 - **Comments**: `#797985` (clear muted tone, 4.1:1 contrast)
 
 ## Plugin Support
