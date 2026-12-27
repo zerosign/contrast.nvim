@@ -28,10 +28,14 @@ M.config = {
     attributes = { italic = true },
     comments   = { italic = true },
   },
+
+  -- Focus mode for the time-of-day palettes: "read", "write" or "learn"
+  focus = "read",
 }
 
 local palette = require("contrast.palette")
 local highlights = require("contrast.highlights")
+local variants = require("contrast.variants")
 
 local inactive_syntax_groups = {
   "@keyword",
@@ -81,6 +85,24 @@ local inactive_syntax_groups = {
   "@boolean",
   "@number",
   "@number.float",
+  -- Captures from after/queries
+  "@constant.contrast_variant",
+  "@constructor.contrast_def",
+  "@function.macro.contrast_attribute",
+  "@keyword.conditional.contrast_quiet",
+  "@keyword.contrast_branch",
+  "@keyword.contrast_define",
+  "@keyword.coroutine.contrast_branch",
+  "@keyword.function.contrast_quiet",
+  "@keyword.operator.contrast_define",
+  "@keyword.operator.contrast_quiet",
+  "@keyword.repeat.contrast_quiet",
+  "@keyword.type.contrast_quiet",
+  "@operator.contrast_exit",
+  "@punctuation.delimiter.contrast_branch",
+  "@punctuation.special.contrast_attribute",
+  "@type.contrast_attribute",
+  "@type.contrast_def",
   "@lsp.type.class",
   "@lsp.type.struct",
   "@lsp.type.interface",
@@ -112,16 +134,21 @@ end
 
 local inactive_winhighlight = build_inactive_winhighlight()
 
-local function is_contrast_active()
-  return vim.g.colors_name == "contrast" or vim.g.colors_name == "contrast-light"
+--- Name of the active time-of-day palette, or nil
+local function active_variant()
+  local name = (vim.g.colors_name or ""):match("^contrast%-(%w+)$")
+  return variants.palettes[name] and name or nil
 end
 
---- Apply highlight groups based on current vim.o.background
-function M.load()
-  local mode = vim.o.background == "light" and "light" or "dark"
-  local p = palette.get(mode)
-  local h = highlights.build(p, M.config)
+local function is_contrast_active()
+  return vim.g.colors_name == "contrast" or vim.g.colors_name == "contrast-light" or active_variant() ~= nil
+end
 
+--- Set every highlight group
+---@param name string colorscheme name
+---@param h table highlight groups
+---@param p table palette
+local function apply(name, h, p)
   -- Clear existing highlights
   vim.cmd("highlight clear")
   if vim.fn.exists("syntax_on") == 1 then
@@ -129,7 +156,7 @@ function M.load()
   end
 
   -- Set theme name
-  vim.g.colors_name = "contrast"
+  vim.g.colors_name = name
 
   -- Apply all highlight groups
   for group, opts in pairs(h) do
@@ -201,6 +228,68 @@ function M.load()
   vim.g.terminal_color_15 = p.fg_bright
 end
 
+--- Apply highlight groups based on current vim.o.background
+function M.load()
+  local mode = vim.o.background == "light" and "light" or "dark"
+  local p = palette.get(mode)
+  apply("contrast", highlights.build(p, M.config), p)
+end
+
+local switching = false
+
+--- Load a time-of-day palette
+---@param name string "dawn" | "noon" | "afternoon" | "dusk" | "night"
+---@param focus? string "read" | "write" | "learn"; keeps the current mode when omitted
+function M.load_variant(name, focus)
+  if not variants.palettes[name] then
+    error(("contrast: unknown palette %q"):format(tostring(name)), 0)
+  end
+  if focus and not vim.tbl_contains(variants.focuses, focus) then
+    error(("contrast: unknown focus mode %q"):format(tostring(focus)), 0)
+  end
+  M.config.focus = focus or M.config.focus
+
+  local background = variants.palettes[name].background
+  if vim.o.background ~= background then
+    -- Neovim reloads g:colors_name when 'background' changes, so clear it first
+    switching = true
+    vim.g.colors_name = nil
+    vim.o.background = background
+    switching = false
+  end
+
+  local h, p = variants.build(name, M.config.focus, M.config)
+  apply("contrast-" .. name, h, p)
+  for i, colour in ipairs(variants.terminal(name)) do
+    vim.g["terminal_color_" .. (i - 1)] = colour
+  end
+end
+
+--- Entry point for colors/contrast-*.lua
+--- When 'background' changes, Neovim sources the active colorscheme again. A palette
+--- has only one background, so answer with its light or dark counterpart.
+---@param name string
+function M.source_variant(name)
+  if active_variant() == name and vim.o.background ~= variants.palettes[name].background then
+    name = variants.counterpart[name]
+  end
+  M.load_variant(name)
+end
+
+--- Change the focus mode of the active time-of-day palette
+---@param focus string "read" | "write" | "learn"
+function M.set_focus(focus)
+  local name = active_variant()
+  if name then
+    M.load_variant(name, focus)
+    vim.api.nvim_exec_autocmds("ColorScheme", { pattern = vim.g.colors_name, modeline = false })
+  elseif vim.tbl_contains(variants.focuses, focus) then
+    M.config.focus = focus
+  else
+    error(("contrast: unknown focus mode %q"):format(tostring(focus)), 0)
+  end
+end
+
 --- Set accent color by hue and reapply
 --- Color math runs once, palette is cached until next call
 ---@param hue number 0-360
@@ -219,6 +308,9 @@ end
 ---@param opts? table user configuration
 function M.setup(opts)
   M.config = vim.tbl_deep_extend("force", M.config, opts or {})
+  if not vim.tbl_contains(variants.focuses, M.config.focus) then
+    error(("contrast: unknown focus mode %q"):format(tostring(M.config.focus)), 0)
+  end
 
   -- Apply accent hue from config
   if M.config.accent then
@@ -232,7 +324,10 @@ function M.setup(opts)
     group = group,
     pattern = "background",
     callback = function()
-      M.load()
+      -- The time-of-day palettes handle this themselves, in source_variant()
+      if not switching and not active_variant() then
+        M.load()
+      end
     end,
   })
 

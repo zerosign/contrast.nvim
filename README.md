@@ -12,6 +12,32 @@ Minimalist OLED-optimized Neovim colorscheme with Tree-sitter support.
 
 ![contrast light preview](docs/assets/preview-light.jpg)
 
+### Time-of-day palettes
+
+`contrast-dawn`, `contrast-noon`, `contrast-afternoon`, `contrast-dusk` and `contrast-night`, each with a
+`read`, `write` or `learn` focus mode. Measured values are in [docs/palettes.md](docs/palettes.md).
+
+```vim
+:colorscheme contrast-dusk
+:Contrast night learn   " palette, focus mode, or both
+:Contrast write         " focus mode only
+:set background=light   " moves to the light counterpart
+```
+
+Set the starting mode with `setup({ focus = "read" })`. The `accent` option applies to `contrast` and
+`contrast-light` only, because these palettes are tuned for one accent.
+
+To start in the palette that `switch_theme` last chose:
+
+```lua
+local function saved(name, default)
+  local ok, lines = pcall(vim.fn.readfile, vim.fn.expand("~/.config/themes/" .. name))
+  return ok and lines[1] or default
+end
+require("contrast").setup({ focus = saved("focus", "read") })
+vim.cmd.colorscheme("contrast-" .. saved("palette", "afternoon"))
+```
+
 ## Design Philosophy
 
 - **Mono-scale color system**: Uses variations of a single hue family instead of multiple vibrant colors. Reduces cognitive load and eye fatigue.
