@@ -19,10 +19,10 @@ function M.build(p, config)
 
   local h = {}
 
-  -- In dark (OLED black) mode, keep all UI/float/surface backgrounds pure black (#000000).
-  local is_dark = p.bg == "#000000"
-  local surface_bg = is_dark and p.bg or p.bg_subtle
-  local dim_bg = is_dark and p.bg or p.bg_dim
+  -- Detect dark mode from Soft Charcoal base (#121214)
+  local is_dark = p.bg == "#121214"
+  local surface_bg = p.bg_subtle
+  local dim_bg = p.bg_dim
 
   -- Helper: create highlight spec
   local function hl(group, opts)
@@ -402,8 +402,8 @@ function M.build(p, config)
   -- General UI
   hl("Normal", { fg = p.fg, bg = p.bg })
   hl("NormalFloat", { fg = p.fg, bg = surface_bg })
-  -- Subtle #070707 lift + dimmed base text separates unfocused splits cleanly on OLED
-  hl("NormalNC", { fg = p.fg_muted, bg = is_dark and "#070707" or p.bg_dim })
+  -- Subtle bg_dim + dimmed base text separates unfocused splits cleanly
+  hl("NormalNC", { fg = p.fg_muted, bg = dim_bg })
   hl("ContrastInactiveSyntax", { fg = p.fg_dim })
 
   -- Cursor

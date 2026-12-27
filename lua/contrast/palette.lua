@@ -15,40 +15,40 @@ local current_hue = 220 -- default blue-gray
 -- ============================================================================
 
 local base_dark = {
-  bg            = "#000000",
-  bg_dim        = "#0a0a0a",
-  bg_subtle     = "#111111",
-  bg_highlight  = "#1a1a1e",
+  bg            = "#121214",
+  bg_dim        = "#0e0e10", -- slightly deeper for inactive splits/folds
+  bg_subtle     = "#18181c", -- subtle lift for floats/menus/hunk headers
+  bg_highlight  = "#222228",
 
-  fg            = "#c8c8cf",
-  fg_bright     = "#ededf0",
-  fg_dim        = "#8e8e98",
-  fg_muted      = "#52525c", -- Quiet inline comments, module paths (std::io::), and brackets
-  fg_faint      = "#35353d", -- Dimmed slightly to preserve hierarchy below fg_muted
+  fg            = "#d4d4d8", -- softened off-white matching Alacritty
+  fg_bright     = "#e4e4e7", -- crisp without pure #ffffff bloom
+  fg_dim        = "#9898a2",
+  fg_muted      = "#6b6b76", -- lifted slightly from #52525c so comments stay legible on #121214
+  fg_faint      = "#44444e",
 
-  cursor_line   = "#0d0d0d",
-  indent        = "#18181c",
-  border        = "#27272e",
-  border_active = "#444450",
+  cursor_line   = "#1a1a1f",
+  indent        = "#202026",
+  border        = "#2e2e36",
+  border_active = "#4e4e5c",
   none          = "NONE",
 }
 
 local base_light = {
-  bg            = "#fafafa",
-  bg_dim        = "#f4f4f5",
-  bg_subtle     = "#e4e4e7",
-  bg_highlight  = "#d4d4d8",
+  bg            = "#f4f1ea", -- warm paper matching Alacritty
+  bg_dim        = "#ece7dc",
+  bg_subtle     = "#e4dfd5",
+  bg_highlight  = "#d8d1c2",
 
-  fg            = "#27272a",
-  fg_bright     = "#121214",
-  fg_dim        = "#5c5c66",
-  fg_muted      = "#797985",
-  fg_faint      = "#a6a6b2",
+  fg            = "#262523",
+  fg_bright     = "#161514",
+  fg_dim        = "#57544d",
+  fg_muted      = "#6e6a62", -- slightly warmer taupe matching eza & Alacritty
+  fg_faint      = "#9e998e",
 
-  cursor_line   = "#f0f0f0",
-  indent        = "#e4e4e7",
-  border        = "#d4d4d8",
-  border_active = "#9e9ea8",
+  cursor_line   = "#ebe6db",
+  indent        = "#e0dbd0",
+  border        = "#cfc9bc",
+  border_active = "#969083",
   none          = "NONE",
 }
 
